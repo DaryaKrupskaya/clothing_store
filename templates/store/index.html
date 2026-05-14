@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Магазин одежды</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        background: #f5f5f5;
+      }
+      header {
+        background: #222;
+        color: #fff;
+        padding: 16px 32px;
+        display: flex;
+        align-items: center;
+        gap: 24px;
+        flex-wrap: wrap;
+      }
+      .search-form {
+        display: flex;
+        gap: 8px;
+        margin-left: auto;
+      }
+      .search-form input {
+        padding: 6px 14px;
+        border: none;
+        border-radius: 20px;
+        font-size: 14px;
+        outline: none;
+        width: 220px;
+      }
+      .search-form button {
+        padding: 6px 16px;
+        border: 1px solid #ccc;
+        border-radius: 20px;
+        background: transparent;
+        color: #fff;
+        font-size: 14px;
+        cursor: pointer;
+        transition: background 0.15s;
+      }
+      .search-form button:hover {
+        background: #444;
+      }
+      .search-info {
+        margin-bottom: 16px;
+        font-size: 15px;
+        color: #555;
+      }
+      .search-info a {
+        color: #222;
+        text-decoration: underline;
+      }
+      header h1 {
+        margin: 0;
+        font-size: 22px;
+      }
+      nav a {
+        color: #ccc;
+        text-decoration: none;
+        margin-right: 16px;
+      }
+      nav a:hover {
+        color: #fff;
+      }
+      .container {
+        max-width: 1100px;
+        margin: 32px auto;
+        padding: 0 16px;
+      }
+      .categories {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 24px;
+      }
+      .cat-btn {
+        background: #fff;
+        border: 1px solid #ddd;
+        padding: 6px 16px;
+        border-radius: 20px;
+        text-decoration: none;
+        color: #333;
+        font-size: 14px;
+        transition: background 0.15s;
+      }
+      .cat-btn:hover {
+        background: #222;
+        color: #fff;
+        border-color: #222;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 20px;
+      }
+      .card {
+        background: #fff;
+        border-radius: 8px;
+        overflow: hidden;
+        border: 1px solid #e0e0e0;
+      }
+      .card-img {
+        width: 100%;
+        aspect-ratio: 3/4;
+        object-fit: cover;
+        background: #f0f0ee;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #bbb;
+        font-size: 13px;
+      }
+      .card-img img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      .card-body {
+        padding: 16px;
+      }
+      .card-body h3 {
+        margin: 0 0 6px;
+        font-size: 16px;
+      }
+      .price {
+        font-size: 18px;
+        font-weight: bold;
+        color: #222;
+      }
+      .badge {
+        display: inline-block;
+        background: #f0f0f0;
+        border-radius: 4px;
+        padding: 2px 8px;
+        font-size: 12px;
+        color: #555;
+        margin-right: 4px;
+      }
+      .stock-ok {
+        color: green;
+        font-size: 12px;
+      }
+      .stock-no {
+        color: red;
+        font-size: 12px;
+      }
+      a.card-link {
+        text-decoration: none;
+        color: inherit;
+        transition: box-shadow 0.15s;
+      }
+      a.card-link:hover .card {
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Магазин одежды</h1>
+      <nav>
+        <a href="/">Каталог</a>
+        <a href="/orders/">Заказы</a>
+        <a href="/admin/">Админ</a>
+      </nav>
+      <form class="search-form" method="get" action="/">
+        <input type="text" name="q" placeholder="Поиск товаров..." value="{{ query }}" />
+        <button type="submit">Найти</button>
+      </form>
+    </header>
+    <div class="container">
+      {% if query %}
+      <div class="search-info">
+        Результаты поиска по запросу: <strong>«{{ query }}»</strong> — найдено {{ products|length }} товар(ов).
+        <a href="/">Сбросить</a>
+      </div>
+      {% endif %}
+      <div class="categories">
+        <a href="/" class="cat-btn">Все товары</a>
+        {% for cat in categories %}
+        <a href="/category/{{ cat.slug }}/" class="cat-btn">{{ cat.name }}</a>
+        {% endfor %}
+      </div>
+      <div class="grid">
+        {% for p in products %}
+        <a href="/product/{{ p.pk }}/" class="card-link">
+          <div class="card">
+            <div class="card-img">
+              {% if p.image %}
+              <img src="{{ p.image.url }}" alt="{{ p.name }}" />
+              {% else %} нет фото {% endif %}
+            </div>
+            <div class="card-body">
+              <h3>{{ p.name }}</h3>
+              <div style="margin-bottom: 8px">
+                <span class="badge">{{ p.size }}</span>
+                <span class="badge">{{ p.color }}</span>
+                {% if p.brand %}<span class="badge">{{ p.brand }}</span>{% endif %}
+              </div>
+              <div class="price">{{ p.price }} BYN</div>
+              {% if p.is_in_stock %}
+              <div class="stock-ok">✓ В наличии ({{ p.stock }} шт.)</div>
+              {% else %}
+              <div class="stock-no">✗ Нет в наличии</div>
+              {% endif %}
+              <div style="font-size: 12px; color: #999; margin-top: 4px">
+                {{ p.category }}
+              </div>
+            </div>
+          </div>
+        </a>
+        {% empty %}
+        <p>Товары не найдены.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </body>
+</html>

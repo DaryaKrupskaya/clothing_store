@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Заказы</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        background: #f5f5f5;
+      }
+      .container {
+        max-width: 900px;
+        margin: 32px auto;
+        padding: 0 16px;
+      }
+      h1 {
+        margin-bottom: 24px;
+      }
+      .order {
+        background: #fff;
+        border: 1px solid #e0e0e0;
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 16px;
+      }
+      .order-header {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 12px;
+      }
+      .status {
+        padding: 3px 12px;
+        border-radius: 12px;
+        font-size: 13px;
+        background: #eee;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 6px 8px;
+        border-bottom: 1px solid #f0f0f0;
+      }
+      th {
+        color: #888;
+        font-weight: normal;
+      }
+      a {
+        color: #222;
+        text-decoration: none;
+      }
+      a:hover {
+        color: #555;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <p><a href="/">← Каталог</a></p>
+      <h1>Заказы</h1>
+      {% for order in orders %}
+      <div class="order">
+        <div class="order-header">
+          <strong>Заказ #{{ order.pk }} — {{ order.customer }}</strong>
+          <span class="status">{{ order.get_status_display }}</span>
+        </div>
+        <div style="color: #888; font-size: 13px; margin-bottom: 10px">
+          {{ order.created_at|date:"d.m.Y H:i" }}
+        </div>
+        <table>
+          <tr>
+            <th>Товар</th>
+            <th>Размер</th>
+            <th>Кол-во</th>
+            <th>Цена</th>
+            <th>Сумма</th>
+          </tr>
+          {% for item in order.items.all %}
+          <tr>
+            <td>{{ item.product.name }}</td>
+            <td>{{ item.product.size }}</td>
+            <td>{{ item.quantity }}</td>
+            <td>{{ item.price }} BYN</td>
+            <td>{{ item.subtotal }} BYN</td>
+          </tr>
+          {% endfor %}
+          <tr>
+            <td colspan="4"><strong>Итого:</strong></td>
+            <td><strong>{{ order.total_price }} BYN</strong></td>
+          </tr>
+        </table>
+      </div>
+      {% empty %}
+      <p>Заказов пока нет.</p>
+      {% endfor %}
+    </div>
+  </body>
+</html>
