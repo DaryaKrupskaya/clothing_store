@@ -3,11 +3,23 @@ from .models import Product, Category, Brand, Order, Customer
 
 
 def index(request):
+    query = request.GET.get('q', '').strip()
     products = Product.objects.filter(is_active=True).select_related('category', 'brand')
+    if query:
+        q = query.lower()
+        products = [
+            p for p in products
+            if q in p.name.lower()
+            or q in (p.description or '').lower()
+            or q in (p.color or '').lower()
+            or q in (p.brand.name.lower() if p.brand else '')
+            or q in (p.category.name.lower() if p.category else '')
+        ]
     categories = Category.objects.all()
     return render(request, 'store/index.html', {
-        'products': products,
+        'products':   products,
         'categories': categories,
+        'query':      query,
     })
 
 
