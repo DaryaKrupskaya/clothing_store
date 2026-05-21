@@ -3,6 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="csrf-token" content="{{ csrf_token }}" />
     <title>{{ category.name }} — Магазин одежды</title>
     <style>
       * {
@@ -191,6 +192,34 @@
         margin-bottom: 16px;
       }
 
+      /* Счётчик в nav */
+      .fav-nav-link { display: inline-flex; align-items: center; gap: 4px; }
+      .fav-nav-count {
+        background: #e53935; color: #fff;
+        font-size: 10px; font-weight: 700;
+        border-radius: 10px; padding: 1px 5px;
+        min-width: 16px; text-align: center; line-height: 14px;
+      }
+
+      /* Обёртка карточки для кнопки */
+      .card-outer { position: relative; }
+      .fav-btn {
+        position: absolute; top: 10px; right: 10px;
+        width: 34px; height: 34px;
+        background: rgba(255,255,255,0.92);
+        border: none; border-radius: 50%;
+        font-size: 18px; line-height: 1;
+        cursor: pointer;
+        display: flex; align-items: center; justify-content: center;
+        box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+        transition: transform 0.15s, background 0.15s;
+        z-index: 2;
+      }
+      .fav-btn:hover { transform: scale(1.12); background: #fff; }
+      .fav-btn .heart { pointer-events: none; }
+      .fav-btn.active      .heart::before { content: "❤️"; }
+      .fav-btn:not(.active) .heart::before { content: "🤍"; }
+
       .btn-back {
         display: inline-block;
         padding: 10px 22px;
@@ -226,7 +255,15 @@
       <a href="/" class="logo">Магазин одежды</a>
       <nav>
         <a href="/">Главная</a>
-        <a href="/orders/">Заказы</a>
+        {# <a href="/orders/">Заказы</a> #}
+        {% if user.is_authenticated %}
+        <a href="/favourites/" class="fav-nav-link">
+          ❤ Избранное
+          {% if fav_count %}
+          <span class="fav-nav-count" id="nav-fav-count">{{ fav_count }}</span>
+          {% endif %}
+        </a>
+        {% endif %}
       </nav>
       <div class="auth-links">
         {% if user.is_authenticated %}
@@ -258,20 +295,30 @@
     {% if products %}
     <div class="products-grid">
       {% for product in products %}
-      <a href="/product/{{ product.pk }}/" class="product-card">
-        <div class="product-image">
-          {% if product.image %}
-          <img src="{{ product.image.url }}" alt="{{ product.name }}" />
-          {% else %} нет фото {% endif %}
-        </div>
-        <div class="product-info">
-          {% if product.brand %}
-          <div class="product-brand">{{ product.brand.name }}</div>
-          {% endif %}
-          <div class="product-name">{{ product.name }}</div>
-          <div class="product-price">{{ product.price }} ₽</div>
-        </div>
-      </a>
+      <div class="card-outer">
+        {% if user.is_authenticated %}
+        <button
+          class="fav-btn {% if product.pk in fav_ids %}active{% endif %}"
+          data-pk="{{ product.pk }}"
+          title="{% if product.pk in fav_ids %}Убрать из избранного{% else %}Добавить в избранное{% endif %}"
+          aria-label="Избранное"
+        ><span class="heart"></span></button>
+        {% endif %}
+        <a href="/product/{{ product.pk }}/" class="product-card">
+          <div class="product-image">
+            {% if product.image %}
+            <img src="{{ product.image.url }}" alt="{{ product.name }}" />
+            {% else %}нет фото{% endif %}
+          </div>
+          <div class="product-info">
+            {% if product.brand %}
+            <div class="product-brand">{{ product.brand.name }}</div>
+            {% endif %}
+            <div class="product-name">{{ product.name }}</div>
+            <div class="product-price">{{ product.price }} BYN</div>
+          </div>
+        </a>
+      </div>
       {% endfor %}
     </div>
     {% else %}
@@ -279,6 +326,50 @@
       <p>В категории «{{ category.name }}» пока нет товаров.</p>
       <a href="/" class="btn-back">Вернуться на главную</a>
     </div>
+    {% endif %}
+
+    {% if user.is_authenticated %}
+    <script>
+      const CSRF = document.querySelector('meta[name="csrf-token"]').content;
+
+      document.querySelectorAll('.fav-btn').forEach(btn => {
+        btn.addEventListener('click', async (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const pk = btn.dataset.pk;
+          try {
+            const res  = await fetch(`/favourites/toggle/${pk}/`, {
+              method: 'POST',
+              headers: { 'X-CSRFToken': CSRF, 'X-Requested-With': 'XMLHttpRequest' },
+            });
+            const data = await res.json();
+
+            btn.classList.toggle('active', data.is_fav);
+            btn.title = data.is_fav ? 'Убрать из избранного' : 'Добавить в избранное';
+
+            const navCount = document.getElementById('nav-fav-count');
+            if (data.fav_count > 0) {
+              if (navCount) {
+                navCount.textContent = data.fav_count;
+              } else {
+                const link = document.querySelector('.fav-nav-link');
+                if (link) {
+                  const badge = document.createElement('span');
+                  badge.className   = 'fav-nav-count';
+                  badge.id          = 'nav-fav-count';
+                  badge.textContent = data.fav_count;
+                  link.appendChild(badge);
+                }
+              }
+            } else if (navCount) {
+              navCount.remove();
+            }
+          } catch (err) {
+            console.error('Ошибка:', err);
+          }
+        });
+      });
+    </script>
     {% endif %}
   </body>
 </html>

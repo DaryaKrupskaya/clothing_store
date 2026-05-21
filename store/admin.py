@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Category, Brand, Product, Customer, Order, OrderItem
+from .models import Category, Brand, Product, Customer, Order, OrderItem, Favourite
 
 
 @admin.register(Category)
@@ -38,3 +38,11 @@ class OrderAdmin(admin.ModelAdmin):
     list_display  = ('id', 'customer', 'status', 'created_at')
     list_filter   = ('status',)
     inlines       = [OrderItemInline]
+
+
+@admin.register(Favourite)
+class FavouriteAdmin(admin.ModelAdmin):
+    list_display  = ('user', 'product', 'added_at')
+    list_filter   = ('user',)
+    search_fields = ('user__username', 'product__name')
+    raw_id_fields = ('product',)

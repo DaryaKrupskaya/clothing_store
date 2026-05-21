@@ -2,189 +2,118 @@
 <html lang="ru">
   <head>
     <meta charset="UTF-8" />
+    <meta name="csrf-token" content="{{ csrf_token }}" />
     <title>Магазин одежды</title>
     <style>
-      body {
-        font-family: Arial, sans-serif;
-        margin: 0;
-        background: #f5f5f5;
-      }
+      body { font-family: Arial, sans-serif; margin: 0; background: #f5f5f5; }
       header {
-        background: #222;
-        color: #fff;
+        background: #222; color: #fff;
         padding: 16px 32px;
-        display: flex;
-        align-items: center;
-        gap: 24px;
-        flex-wrap: wrap;
+        display: flex; align-items: center; gap: 24px; flex-wrap: wrap;
       }
-      .search-form {
-        display: flex;
-        gap: 8px;
-      }
+      .search-form { display: flex; gap: 8px; }
       .search-form input {
-        padding: 6px 14px;
-        border: none;
-        border-radius: 20px;
-        font-size: 14px;
-        outline: none;
-        width: 220px;
+        padding: 6px 14px; border: none; border-radius: 20px;
+        font-size: 14px; outline: none; width: 220px;
       }
       .search-form button {
-        padding: 6px 16px;
-        border: 1px solid #ccc;
-        border-radius: 20px;
-        background: transparent;
-        color: #fff;
-        font-size: 14px;
-        cursor: pointer;
-        transition: background 0.15s;
+        padding: 6px 16px; border: 1px solid #ccc; border-radius: 20px;
+        background: transparent; color: #fff; font-size: 14px;
+        cursor: pointer; transition: background 0.15s;
       }
-      .search-form button:hover {
-        background: #444;
-      }
-      .search-info {
-        margin-bottom: 16px;
-        font-size: 15px;
-        color: #555;
-      }
-      .search-info a {
-        color: #222;
-        text-decoration: underline;
-      }
-      header h1 {
-        margin: 0;
-        font-size: 22px;
-      }
-      nav a {
-        color: #ccc;
-        text-decoration: none;
-        margin-right: 16px;
-      }
-      nav a:hover {
-        color: #fff;
-      }
+      .search-form button:hover { background: #444; }
+      .search-info { margin-bottom: 16px; font-size: 15px; color: #555; }
+      .search-info a { color: #222; text-decoration: underline; }
+      header h1 { margin: 0; font-size: 22px; }
+      nav a { color: #ccc; text-decoration: none; margin-right: 16px; font-size: 14px; }
+      nav a:hover { color: #fff; }
       .auth-links {
-        margin-left: auto;
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        font-size: 14px;
+        margin-left: auto; display: flex; align-items: center;
+        gap: 12px; font-size: 14px;
       }
-      .auth-links a {
-        color: #ccc;
-        text-decoration: none;
-      }
+      .auth-links a { color: #ccc; text-decoration: none; }
       .auth-links a:hover { color: #fff; }
-      .auth-links .username {
-        color: #fff;
-        font-weight: bold;
-      }
+      .auth-links .username { color: #fff; font-weight: bold; }
       .auth-links form button {
-        background: transparent;
-        border: 1px solid #555;
-        color: #ccc;
-        padding: 4px 12px;
-        border-radius: 16px;
-        font-size: 13px;
-        cursor: pointer;
-        transition: border-color 0.15s, color 0.15s;
+        background: transparent; border: 1px solid #555; color: #ccc;
+        padding: 4px 12px; border-radius: 16px; font-size: 13px;
+        cursor: pointer; transition: border-color 0.15s, color 0.15s;
       }
-      .auth-links form button:hover {
-        border-color: #aaa;
-        color: #fff;
+      .auth-links form button:hover { border-color: #aaa; color: #fff; }
+
+      /* Счётчик избранного в nav */
+      .fav-nav-link { display: inline-flex; align-items: center; gap: 4px; }
+      .fav-nav-count {
+        background: #e53935; color: #fff;
+        font-size: 10px; font-weight: 700;
+        border-radius: 10px; padding: 1px 5px;
+        min-width: 16px; text-align: center; line-height: 14px;
       }
-      .container {
-        max-width: 1100px;
-        margin: 32px auto;
-        padding: 0 16px;
-      }
-      .categories {
-        display: flex;
-        gap: 10px;
-        flex-wrap: wrap;
-        margin-bottom: 24px;
-      }
+
+      .container { max-width: 1100px; margin: 32px auto; padding: 0 16px; }
+      .categories { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 24px; }
       .cat-btn {
-        background: #fff;
-        border: 1px solid #ddd;
-        padding: 6px 16px;
-        border-radius: 20px;
-        text-decoration: none;
-        color: #333;
-        font-size: 14px;
+        background: #fff; border: 1px solid #ddd;
+        padding: 6px 16px; border-radius: 20px;
+        text-decoration: none; color: #333; font-size: 14px;
         transition: background 0.15s;
       }
-      .cat-btn:hover {
-        background: #222;
-        color: #fff;
-        border-color: #222;
-      }
+      .cat-btn:hover { background: #222; color: #fff; border-color: #222; }
+
+      /* ── Сетка ── */
       .grid {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
         gap: 20px;
       }
-      .card {
-        background: #fff;
+
+      /* ── Обёртка карточки (относительное позиционирование для кнопки) ── */
+      .card-wrap {
+        position: relative;
         border-radius: 8px;
         overflow: hidden;
         border: 1px solid #e0e0e0;
-      }
-      .card-img {
-        width: 100%;
-        aspect-ratio: 3/4;
-        object-fit: cover;
-        background: #f0f0ee;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: #bbb;
-        font-size: 13px;
-      }
-      .card-img img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        display: block;
-      }
-      .card-body {
-        padding: 16px;
-      }
-      .card-body h3 {
-        margin: 0 0 6px;
-        font-size: 16px;
-      }
-      .price {
-        font-size: 18px;
-        font-weight: bold;
-        color: #222;
-      }
-      .badge {
-        display: inline-block;
-        background: #f0f0f0;
-        border-radius: 4px;
-        padding: 2px 8px;
-        font-size: 12px;
-        color: #555;
-        margin-right: 4px;
-      }
-      .stock-ok {
-        color: green;
-        font-size: 12px;
-      }
-      .stock-no {
-        color: red;
-        font-size: 12px;
-      }
-      a.card-link {
-        text-decoration: none;
-        color: inherit;
+        background: #fff;
         transition: box-shadow 0.15s;
       }
-      a.card-link:hover .card {
-        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+      .card-wrap:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.12); }
+
+      a.card-link { text-decoration: none; color: inherit; display: block; }
+
+      .card-img {
+        width: 100%; aspect-ratio: 3/4;
+        object-fit: cover; background: #f0f0ee;
+        display: flex; align-items: center; justify-content: center;
+        color: #bbb; font-size: 13px;
       }
+      .card-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+      .card-body { padding: 16px; }
+      .card-body h3 { margin: 0 0 6px; font-size: 16px; }
+      .price { font-size: 18px; font-weight: bold; color: #222; }
+      .badge {
+        display: inline-block; background: #f0f0f0; border-radius: 4px;
+        padding: 2px 8px; font-size: 12px; color: #555; margin-right: 4px;
+      }
+      .stock-ok { color: green;  font-size: 12px; }
+      .stock-no { color: red;    font-size: 12px; }
+
+      /* ── Кнопка сердечка ── */
+      .fav-btn {
+        position: absolute; top: 10px; right: 10px;
+        width: 34px; height: 34px;
+        background: rgba(255,255,255,0.92);
+        border: none; border-radius: 50%;
+        font-size: 18px; line-height: 1;
+        cursor: pointer;
+        display: flex; align-items: center; justify-content: center;
+        box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+        transition: transform 0.15s, background 0.15s;
+        z-index: 2;
+      }
+      .fav-btn:hover { transform: scale(1.12); background: #fff; }
+      .fav-btn .heart { pointer-events: none; }
+      .fav-btn.active .heart::before      { content: "❤️"; }
+      .fav-btn:not(.active) .heart::before { content: "🤍"; }
     </style>
   </head>
   <body>
@@ -192,8 +121,16 @@
       <h1>Магазин одежды</h1>
       <nav>
         <a href="/">Каталог</a>
-        <a href="/orders/">Заказы</a>
+        {# <a href="/orders/">Заказы</a> #}
         <a href="/admin/">Админ</a>
+        {% if user.is_authenticated %}
+        <a href="/favourites/" class="fav-nav-link">
+          ❤ Избранное
+          {% if fav_count %}
+          <span class="fav-nav-count" id="nav-fav-count">{{ fav_count }}</span>
+          {% endif %}
+        </a>
+        {% endif %}
       </nav>
       <form class="search-form" method="get" action="/">
         <input type="text" name="q" placeholder="Поиск товаров..." value="{{ query }}" />
@@ -212,6 +149,7 @@
         {% endif %}
       </div>
     </header>
+
     <div class="container">
       {% if query %}
       <div class="search-info">
@@ -219,20 +157,30 @@
         <a href="/">Сбросить</a>
       </div>
       {% endif %}
+
       <div class="categories">
         <a href="/" class="cat-btn">Все товары</a>
         {% for cat in categories %}
         <a href="/category/{{ cat.slug }}/" class="cat-btn">{{ cat.name }}</a>
         {% endfor %}
       </div>
+
       <div class="grid">
         {% for p in products %}
-        <a href="/product/{{ p.pk }}/" class="card-link">
-          <div class="card">
+        <div class="card-wrap">
+          {% if user.is_authenticated %}
+          <button
+            class="fav-btn {% if p.pk in fav_ids %}active{% endif %}"
+            data-pk="{{ p.pk }}"
+            title="{% if p.pk in fav_ids %}Убрать из избранного{% else %}Добавить в избранное{% endif %}"
+            aria-label="Избранное"
+          ><span class="heart"></span></button>
+          {% endif %}
+          <a href="/product/{{ p.pk }}/" class="card-link">
             <div class="card-img">
               {% if p.image %}
               <img src="{{ p.image.url }}" alt="{{ p.name }}" />
-              {% else %} нет фото {% endif %}
+              {% else %}нет фото{% endif %}
             </div>
             <div class="card-body">
               <h3>{{ p.name }}</h3>
@@ -247,16 +195,62 @@
               {% else %}
               <div class="stock-no">✗ Нет в наличии</div>
               {% endif %}
-              <div style="font-size: 12px; color: #999; margin-top: 4px">
-                {{ p.category }}
-              </div>
+              <div style="font-size: 12px; color: #999; margin-top: 4px">{{ p.category }}</div>
             </div>
-          </div>
-        </a>
+          </a>
+        </div>
         {% empty %}
         <p>Товары не найдены.</p>
         {% endfor %}
       </div>
     </div>
+
+    {% if user.is_authenticated %}
+    <script>
+      const CSRF = document.querySelector('meta[name="csrf-token"]').content;
+
+      document.querySelectorAll('.fav-btn').forEach(btn => {
+        btn.addEventListener('click', async (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const pk = btn.dataset.pk;
+
+          try {
+            const res  = await fetch(`/favourites/toggle/${pk}/`, {
+              method: 'POST',
+              headers: { 'X-CSRFToken': CSRF, 'X-Requested-With': 'XMLHttpRequest' },
+            });
+            const data = await res.json();
+
+            // Обновляем состояние кнопки
+            btn.classList.toggle('active', data.is_fav);
+            btn.title = data.is_fav ? 'Убрать из избранного' : 'Добавить в избранное';
+
+            // Обновляем счётчик в шапке
+            const navCount = document.getElementById('nav-fav-count');
+            if (data.fav_count > 0) {
+              if (navCount) {
+                navCount.textContent = data.fav_count;
+              } else {
+                // Создаём бейдж, если его не было
+                const link = document.querySelector('.fav-nav-link');
+                if (link) {
+                  const badge = document.createElement('span');
+                  badge.className  = 'fav-nav-count';
+                  badge.id         = 'nav-fav-count';
+                  badge.textContent = data.fav_count;
+                  link.appendChild(badge);
+                }
+              }
+            } else if (navCount) {
+              navCount.remove();
+            }
+          } catch (err) {
+            console.error('Ошибка:', err);
+          }
+        });
+      });
+    </script>
+    {% endif %}
   </body>
 </html>
